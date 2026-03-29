@@ -34,3 +34,13 @@ class ErrorCode(str, Enum):
     # Generic errors
     VALIDATION_ERROR = ("VALIDATION_ERROR", "Request validation failed")
     INTERNAL_SERVER_ERROR = ("INTERNAL_SERVER_ERROR", "An unexpected internal server error occurred")
+
+    # Metrics errors
+    NO_METRICS_FOUND_FOR_THE_COUNTRY = (
+        "NO_METRICS_FOUND_FOR_THE_COUNTRY",
+        "No metrics found for the country"
+    )
+    NO_METRICS_FOUND_FOR_THE_JOB_TITLE = (
+        "NO_METRICS_FOUND_FOR_THE_JOB_TITLE",
+        "No metrics found for the job title"
+    )

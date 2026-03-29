@@ -127,8 +127,8 @@ class TestSalaryMetrics:
         assert round(data["avg_salary"], 2) == 10000.5
 
     def test_salary_metrics_db_failure(self, mocker, client):
-        # Simulate DB failure by patching the DB session to raise Exception
-        mocker.patch("app.services.employee.list_employees", side_effect=Exception("DB Failure"))
+        # Patch the metrics service to raise Exception
+        mocker.patch("app.services.metrics.get_country_metrics", side_effect=Exception("DB Failure"))
         response = client.get("/metrics/country/India")
         assert response.status_code == 500
         data = response.json()

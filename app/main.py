@@ -5,7 +5,7 @@ from fastapi.responses import JSONResponse
 from app.database import Base, engine
 from app.enums import ErrorCode, ResponseStatus
 from app.response import ApiResponse, ErrorDetail
-from app.routers import employees as employees_router
+from app.routers import employees as employees_router, metrics as metrics_router
 
 import app.models  # noqa: F401 — registers all models with Base.metadata
 
@@ -18,6 +18,7 @@ app = FastAPI(
 )
 
 app.include_router(employees_router.router)
+app.include_router(metrics_router.router)
 
 
 

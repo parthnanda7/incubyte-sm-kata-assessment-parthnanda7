@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.enums import ErrorCode
 from app.response import ApiResponse, error_response, success_response
-from app.schemas.employee import EmployeeCreate, EmployeeResponse
+from app.schemas.employee import EmployeeCreate, EmployeeResponse, EmployeeUpdate
 from app.services import employee as employee_service
 
 router = APIRouter(prefix="/employees", tags=["employees"])
@@ -37,3 +37,30 @@ def get_employee(employee_id: UUID, db: Session = Depends(get_db)):
             ).model_dump(),
         )
     return success_response(EmployeeResponse.model_validate(employee))
+
+@router.put("/{employee_id}", response_model=ApiResponse[EmployeeResponse])
+def update_employee(employee_id: UUID, data: EmployeeUpdate, db: Session = Depends(get_db)):
+    employee = employee_service.update_employee(db, str(employee_id), data)
+    if employee is None:
+        return JSONResponse(
+            status_code=status.HTTP_404_NOT_FOUND,
+            content=error_response(
+                ErrorCode.EMPLOYEE_NOT_FOUND,
+                ErrorCode.EMPLOYEE_NOT_FOUND.message(employee_id=str(employee_id)),
+            ).model_dump(),
+        )
+    return success_response(EmployeeResponse.model_validate(employee))
+
+
+@router.delete("/{employee_id}", response_model=ApiResponse[None])
+def delete_employee(employee_id: UUID, db: Session = Depends(get_db)):
+    deleted = employee_service.delete_employee(db, str(employee_id))
+    if not deleted:
+        return JSONResponse(
+            status_code=status.HTTP_404_NOT_FOUND,
+            content=error_response(
+                ErrorCode.EMPLOYEE_NOT_FOUND,
+                ErrorCode.EMPLOYEE_NOT_FOUND.message(employee_id=str(employee_id)),
+            ).model_dump(),
+        )
+    return success_response(None)

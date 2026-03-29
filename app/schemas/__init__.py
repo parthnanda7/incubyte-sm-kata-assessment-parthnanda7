@@ -1,3 +1,3 @@
-from app.schemas.employee import EmployeeCreate, EmployeeResponse
+from app.schemas.employee import EmployeeCreate, EmployeeResponse, EmployeeUpdate
 
-__all__ = ["EmployeeCreate", "EmployeeResponse"]
+__all__ = ["EmployeeCreate", "EmployeeUpdate", "EmployeeResponse"]

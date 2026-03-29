@@ -188,3 +188,14 @@ I used AI as a coding assistant to move faster and validate decisions. I provide
 - Verified all tests correctly check the `ApiResponse` envelope (`status`, `data`, `error`) for both success and error cases
 
 ---
+
+### 5. Salary Calculation Test Cases
+
+**Prompt:**
+> "Write RED phase test cases for the salary calculation endpoint. Country-based TDS: India 10%, United States 12%, others no deduction."
+
+**What I reviewed and decided:**
+- AI covered the main happy path and not-found cases
+- I identified and added: `employee_id` value assertion (not just key presence), zero salary edge case (TDS and net both 0), case-insensitive country matching (`"india"` and `"united states"` should apply correct deduction rules)
+
+---

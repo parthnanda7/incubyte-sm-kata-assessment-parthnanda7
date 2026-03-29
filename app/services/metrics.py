@@ -4,24 +4,30 @@ from app.models.employee import Employee
 
 
 def get_country_metrics(db: Session, country: str):
-    employees = db.query(Employee).filter(func.lower(Employee.country) == country.lower()).all()
-    if not employees:
+    """Return min, max, avg salary for a country using SQL aggregation."""
+    result = db.query(
+        func.min(Employee.salary),
+        func.max(Employee.salary),
+        func.avg(Employee.salary)
+    ).filter(func.lower(Employee.country) == country.lower()).one()
+    if result[0] is None:
         return None
-    salaries = [e.salary for e in employees]
     return {
         "country": country,
-        "min_salary": min(salaries),
-        "max_salary": max(salaries),
-        "avg_salary": sum(salaries) / len(salaries)
+        "min_salary": result[0],
+        "max_salary": result[1],
+        "avg_salary": result[2]
     }
 
 
 def get_job_title_metrics(db: Session, job_title: str):
-    employees = db.query(Employee).filter(func.lower(Employee.job_title) == job_title.lower()).all()
-    if not employees:
+    """Return avg salary for a job title using SQL aggregation."""
+    result = db.query(
+        func.avg(Employee.salary)
+    ).filter(func.lower(Employee.job_title) == job_title.lower()).one()
+    if result[0] is None:
         return None
-    salaries = [e.salary for e in employees]
     return {
         "job_title": job_title,
-        "avg_salary": sum(salaries) / len(salaries)
+        "avg_salary": result[0]
     }

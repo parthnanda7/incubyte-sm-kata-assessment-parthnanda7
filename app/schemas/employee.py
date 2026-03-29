@@ -1,7 +1,9 @@
 from pydantic import BaseModel, ConfigDict, field_validator
+from app.utils import strip_and_require_non_empty
 
 
 class EmployeeCreate(BaseModel):
+    """Schema for creating an employee."""
     full_name: str
     job_title: str
     country: str
@@ -10,12 +12,7 @@ class EmployeeCreate(BaseModel):
     @field_validator("full_name", "job_title", "country", mode="before")
     @classmethod
     def strip_and_require_non_empty(cls, value: str) -> str:
-        if isinstance(value, str):
-            stripped = value.strip()
-            if not stripped:
-                raise ValueError("Field cannot be empty or whitespace only")
-            return stripped
-        return value
+        return strip_and_require_non_empty(value)
 
     @field_validator("salary")
     @classmethod
@@ -26,6 +23,7 @@ class EmployeeCreate(BaseModel):
 
 
 class EmployeeUpdate(BaseModel):
+    """Schema for updating an employee."""
     full_name: str | None = None
     job_title: str | None = None
     country: str | None = None
@@ -34,12 +32,7 @@ class EmployeeUpdate(BaseModel):
     @field_validator("full_name", "job_title", "country", mode="before")
     @classmethod
     def strip_and_require_non_empty(cls, value: str) -> str:
-        if isinstance(value, str):
-            stripped = value.strip()
-            if not stripped:
-                raise ValueError("Field cannot be empty or whitespace only")
-            return stripped
-        return value
+        return strip_and_require_non_empty(value)
 
     @field_validator("salary")
     @classmethod

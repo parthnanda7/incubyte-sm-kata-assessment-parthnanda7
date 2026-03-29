@@ -199,3 +199,14 @@ I used AI as a coding assistant to move faster and validate decisions. I provide
 - I identified and added: `employee_id` value assertion (not just key presence), zero salary edge case (TDS and net both 0), case-insensitive country matching (`"india"` and `"united states"` should apply correct deduction rules)
 
 ---
+
+### 6. Salary Metrics Test Cases
+
+**Prompt:**
+> "Write RED phase test cases for salary metrics endpoints: country min/max/avg, job title avg, all edge cases (case insensitivity, no employees, zero salary, single employee, standard envelope)."
+
+**What I reviewed and decided:**
+- AI generated the main tests for country/job metrics and not-found cases
+- I added edge cases: zero salary included in stats, single employee (min = max = avg), case-insensitive matching for both country and job title
+- Ensured all responses use the standard ApiResponse envelope and error codes
+- Added further edge cases: large dataset handling, precision/rounding validation, and simulated database failure for robustness

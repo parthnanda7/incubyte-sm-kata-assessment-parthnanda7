@@ -8,7 +8,9 @@ from app.database import get_db
 from app.enums import ErrorCode
 from app.response import ApiResponse, error_response, success_response
 from app.schemas.employee import EmployeeCreate, EmployeeResponse, EmployeeUpdate
+from app.schemas.salary import SalaryCalculationResponse
 from app.services import employee as employee_service
+from app.services import salary as salary_service
 
 router = APIRouter(prefix="/employees", tags=["employees"])
 
@@ -37,6 +39,20 @@ def get_employee(employee_id: UUID, db: Session = Depends(get_db)):
             ).model_dump(),
         )
     return success_response(EmployeeResponse.model_validate(employee))
+
+@router.get("/{employee_id}/salary", response_model=ApiResponse[SalaryCalculationResponse])
+def get_salary(employee_id: UUID, db: Session = Depends(get_db)):
+    employee = employee_service.get_employee_by_id(db, str(employee_id))
+    if employee is None:
+        return JSONResponse(
+            status_code=status.HTTP_404_NOT_FOUND,
+            content=error_response(
+                ErrorCode.EMPLOYEE_NOT_FOUND,
+                ErrorCode.EMPLOYEE_NOT_FOUND.message(employee_id=str(employee_id)),
+            ).model_dump(),
+        )
+    return success_response(SalaryCalculationResponse(**salary_service.calculate_salary(employee)))
+
 
 @router.put("/{employee_id}", response_model=ApiResponse[EmployeeResponse])
 def update_employee(employee_id: UUID, data: EmployeeUpdate, db: Session = Depends(get_db)):

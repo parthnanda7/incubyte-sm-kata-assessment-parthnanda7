@@ -175,3 +175,16 @@ I used AI as a coding assistant to move faster and validate decisions. I provide
 - Used `Generic[T]` so Swagger renders a fully typed schema per endpoint
 
 ---
+
+### 4. Employee CRUD Test Cases
+
+**Prompt:**
+> "Generate comprehensive test cases for Employee CRUD endpoints following TDD. Cover happy path, validation errors, edge cases, and make sure all responses match the standard ApiResponse envelope."
+
+**What I reviewed and decided:**
+- AI generated basic CRUD tests but missed several edge cases — I added: whitespace trimming on name, empty body update (no-op), double delete, deleting one employee doesn't affect others, decimal salary
+- AI used integer IDs (e.g. `999`) in not-found tests — I replaced with UUID format (`00000000-0000-0000-0000-000000000000`) since we decided to use UUID as employee ID
+- AI added a test for unique ID assignment — I removed it, UUID uniqueness is guaranteed by the algorithm so testing it adds no value
+- Verified all tests correctly check the `ApiResponse` envelope (`status`, `data`, `error`) for both success and error cases
+
+---

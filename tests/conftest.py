@@ -52,3 +52,14 @@ def client(db_session):
     app.dependency_overrides[get_db] = _override_get_db
     yield TestClient(app)
     app.dependency_overrides.clear()
+
+
+@pytest.fixture()
+def sample_employee_data():
+    """Return a valid employee payload for reuse across tests."""
+    return {
+        "full_name": "Parth Nanda",
+        "job_title": "Software Engineer",
+        "country": "India",
+        "salary": 80000.0,
+    }

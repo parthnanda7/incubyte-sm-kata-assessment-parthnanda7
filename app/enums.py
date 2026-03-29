@@ -28,6 +28,9 @@ class ErrorCode(str, Enum):
         """Return the formatted human-readable message for this error code."""
         return self._message_template.format(**kwargs)
 
+    # Employee errors
+    EMPLOYEE_NOT_FOUND = ("EMPLOYEE_NOT_FOUND", "Employee with id {employee_id} not found")
+
     # Generic errors
     VALIDATION_ERROR = ("VALIDATION_ERROR", "Request validation failed")
     INTERNAL_SERVER_ERROR = ("INTERNAL_SERVER_ERROR", "An unexpected internal server error occurred")

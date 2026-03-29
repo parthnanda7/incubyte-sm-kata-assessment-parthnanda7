@@ -2,14 +2,23 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from app.database import Base, engine
 from app.enums import ErrorCode, ResponseStatus
 from app.response import ApiResponse, ErrorDetail
+from app.routers import employees as employees_router
+
+import app.models  # noqa: F401 — registers all models with Base.metadata
+
+Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
     title="Salary Management API",
     description="API for employee management, salary calculations, and salary metrics",
     version="1.0.0",
 )
+
+app.include_router(employees_router.router)
+
 
 
 @app.exception_handler(RequestValidationError)

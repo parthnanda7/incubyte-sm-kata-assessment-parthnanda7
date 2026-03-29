@@ -1,0 +1,39 @@
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, status
+from fastapi.responses import JSONResponse
+from sqlalchemy.orm import Session
+
+from app.database import get_db
+from app.enums import ErrorCode
+from app.response import ApiResponse, error_response, success_response
+from app.schemas.employee import EmployeeCreate, EmployeeResponse
+from app.services import employee as employee_service
+
+router = APIRouter(prefix="/employees", tags=["employees"])
+
+
+@router.post("/", response_model=ApiResponse[EmployeeResponse], status_code=status.HTTP_201_CREATED)
+def create_employee(data: EmployeeCreate, db: Session = Depends(get_db)) -> ApiResponse[EmployeeResponse]:
+    employee = employee_service.create_employee(db, data)
+    return success_response(EmployeeResponse.model_validate(employee))
+
+
+@router.get("/", response_model=ApiResponse[list[EmployeeResponse]])
+def list_employees(db: Session = Depends(get_db)) -> ApiResponse[list[EmployeeResponse]]:
+    employees = employee_service.list_employees(db)
+    return success_response([EmployeeResponse.model_validate(e) for e in employees])
+
+
+@router.get("/{employee_id}", response_model=ApiResponse[EmployeeResponse])
+def get_employee(employee_id: UUID, db: Session = Depends(get_db)):
+    employee = employee_service.get_employee_by_id(db, str(employee_id))
+    if employee is None:
+        return JSONResponse(
+            status_code=status.HTTP_404_NOT_FOUND,
+            content=error_response(
+                ErrorCode.EMPLOYEE_NOT_FOUND,
+                ErrorCode.EMPLOYEE_NOT_FOUND.message(employee_id=str(employee_id)),
+            ).model_dump(),
+        )
+    return success_response(EmployeeResponse.model_validate(employee))

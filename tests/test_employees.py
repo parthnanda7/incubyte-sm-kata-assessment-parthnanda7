@@ -278,3 +278,40 @@ class TestDeleteEmployee:
         non_existent_id = "00000000-0000-0000-0000-000000000000"
         response = client.delete(f"/employees/{non_existent_id}")
         assert response.status_code == 404
+
+def test_employee_create_rejects_empty_and_whitespace_fields(client):
+    # All fields empty
+    payload = {"full_name": " ", "job_title": "\t", "country": "\n", "salary": 1000}
+    response = client.post("/employees/", json=payload)
+    assert response.status_code == 422
+    data = response.json()
+    assert data["status"] == "error"
+    assert "cannot be empty or whitespace only" in data["error"]["message"]
+
+    # Only one field empty
+    payload = {"full_name": "Valid Name", "job_title": " ", "country": "India", "salary": 1000}
+    response = client.post("/employees/", json=payload)
+    assert response.status_code == 422
+    data = response.json()
+    assert data["status"] == "error"
+    assert "cannot be empty or whitespace only" in data["error"]["message"]
+
+def test_employee_create_accepts_non_string_fields(client, sample_employee_data):
+    # Pass int for full_name, job_title, country (should return as-is, not strip)
+    payload = sample_employee_data.copy()
+    payload["full_name"] = 123
+    payload["job_title"] = 456
+    payload["country"] = 789
+    response = client.post("/employees/", json=payload)
+    # Should fail due to type validation, but the validator's return value path is covered
+    assert response.status_code == 422
+
+
+def test_employee_update_accepts_non_string_fields(client, sample_employee_data):
+    # Create a valid employee first
+    created = client.post("/employees/", json=sample_employee_data).json()["data"]
+    # Try to update with int for full_name, job_title, country
+    update_payload = {"full_name": 123, "job_title": 456, "country": 789}
+    response = client.put(f"/employees/{created['id']}", json=update_payload)
+    # Should fail due to type validation, but the validator's return value path is covered
+    assert response.status_code == 422

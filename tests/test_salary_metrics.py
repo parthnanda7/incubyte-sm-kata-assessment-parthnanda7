@@ -79,6 +79,16 @@ class TestSalaryMetrics:
         assert data["data"] is None
         assert data["error"]["code"] == "NO_METRICS_FOUND_FOR_THE_JOB_TITLE"
 
+    def test_job_title_metrics_db_failure(self, mocker, client):
+        # Patch the metrics service to raise Exception for job title
+        mocker.patch("app.services.metrics.get_job_title_metrics", side_effect=Exception("DB Failure"))
+        response = client.get("/metrics/job/Engineer")
+        assert response.status_code == 500
+        data = response.json()
+        assert data["status"] == "error"
+        assert data["error"] is not None
+        assert "DB Failure" in data["error"]["message"]
+
     def test_country_metrics_includes_zero_salary(self, client):
         client.post("/employees/", json={"full_name": "A", "job_title": "X", "country": "India", "salary": 0})
         client.post("/employees/", json={"full_name": "B", "job_title": "Y", "country": "India", "salary": 100000})

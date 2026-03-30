@@ -34,6 +34,7 @@ class ErrorCode(str, Enum):
     # Generic errors
     VALIDATION_ERROR = ("VALIDATION_ERROR", "Request validation failed")
     INTERNAL_SERVER_ERROR = ("INTERNAL_SERVER_ERROR", "An unexpected internal server error occurred")
+    DATABASE_ERROR = ("DATABASE_ERROR", "A database error occurred")
 
     # Metrics errors
     NO_METRICS_FOUND_FOR_THE_COUNTRY = (

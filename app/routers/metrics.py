@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, status
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.enums import ErrorCode
@@ -21,6 +22,14 @@ def country_metrics(country: str, db: Session = Depends(get_db)):
                 ).model_dump(),
             )
         return success_response(data)
+    except SQLAlchemyError as e:
+        return JSONResponse(
+            status_code=500,
+            content=error_response(
+                ErrorCode.DATABASE_ERROR,
+                str(e)
+            ).model_dump(),
+        )
     except Exception as e:
         return JSONResponse(
             status_code=500,
@@ -43,6 +52,14 @@ def job_title_metrics(job_title: str, db: Session = Depends(get_db)):
                 ).model_dump(),
             )
         return success_response(data)
+    except SQLAlchemyError as e:
+        return JSONResponse(
+            status_code=500,
+            content=error_response(
+                ErrorCode.DATABASE_ERROR,
+                str(e)
+            ).model_dump(),
+        )
     except Exception as e:
         return JSONResponse(
             status_code=500,
